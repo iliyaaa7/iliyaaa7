@@ -1,41 +1,40 @@
-# Infinitely many primitive bases for each period at least three
+# Primitive Cycles of Prescribed Length for a Modular Recurrence
 
-[Read the paper (PDF)](paper/MO513069.pdf)
+Author: **Iliya Ravesh**.
 
-This resolves Conjecture 1 in [MathOverflow 513069](https://mathoverflow.net/questions/513069), with the necessary exception at length 1. At length 1 every positive fixed point has the same primitive basis `(1)`. Length 2 is impossible by commutativity. For every length `N ≥ 3` there are infinitely many primitive bases with least period exactly `N`. The second conjecture, eventual periodicity for arbitrary seeds, remains open. [Left to Solve entry](https://lefttosolve.com/p/mo-513069)
+We study the recurrence `u(n+2) = (u(n) · u(n+1)) mod (u(n) + u(n+1))`, with `0 mod 0 = 0`. For every `N ≥ 3`, we construct infinitely many primitive bases of positive cycles with least period `N`, even up to cyclic rotation. The only positive primitive basis at period one is `(1)`, and no cycle has least period two.
 
-Fix $N\ge3$. With indices cyclic modulo $N$, let $c_i=i$ for $0\le i<N-1$ and let $c_{N-1}=2N$. Put $M=2(4N)!$. For each integer $T>2N$, define
+This resolves the first conjecture in [MathOverflow question 513069](https://mathoverflow.net/questions/513069). The construction uses the Chinese remainder theorem. The separate question of eventual periodicity for arbitrary initial values remains open. [Left to Solve entry](https://lefttosolve.com/p/mo-513069)
 
-$$
-a_i=1+2M(T+c_i), \qquad m_i=1+M(2T+c_i+c_{i+1})=(a_i+a_{i+1})/2.
-$$
+- [Manuscript (PDF)](paper/MO513069.pdf) and [LaTeX source](Manuscript.tex)
+- [Lean proof](MO513069.lean#L129), with main theorem `MO513069.infinitely_many_primitive_bases`
+- [Lean verification transcript](lean-build.log)
 
-The $c_i$ are distinct. The adjacent sums $c_i+c_{i+1}$ are the distinct numbers $1,3,\ldots,2N-5$ and $3N-2,2N$. For either list, every positive difference $d$ is at most $4N$, hence divides $M$. If an integer divides two distinct $a_i$, it divides their difference $2Md$ and is coprime to $2M$, since each $a_i\equiv1\pmod{2M}$. As $d\mid M$, the common divisor is $1$. Applying the same reasoning with $M$ and the adjacent sums shows that the $m_i$ are pairwise coprime. Each $m_i$ is odd.
+## Verify the proof
 
-The product $a_i a_{i+1}$ is invertible modulo $m_i$, since $a_i$ and $a_{i+1}$ are coprime and $m_i$ divides their sum. The Chinese remainder theorem therefore gives a positive odd $s$ satisfying all congruences
-
-$$
-s a_i a_{i+1}\equiv a_{i+2}\pmod{m_i}.
-$$
-
-Both sides are odd, so these congruences hold modulo $2m_i=a_i+a_{i+1}$. The bound $T>2N$ gives $a_{i+2}<a_i+a_{i+1}$. Multiplying the congruence and the bound by $s$ proves
-
-$$
-(sa_i)(sa_{i+1})\bmod(sa_i+sa_{i+1})=sa_{i+2}.
-$$
-
-The entries are distinct, so the least period is exactly $N$. Their common gcd after scaling is $s$, so dividing it out returns the specified basis. The smallest entry of that basis strictly increases with $T$, giving infinitely many different bases even when cyclic rotations are identified.
-
-The previously merged [PR #60586](https://github.com/lefttosolve2/open-math-agents/pull/60586) addresses a separate assertion about which triples admit a dilation. The theorem here concerns the infinitude of primitive bases at every length at least three.
-
-### Lean verification
-
-Lean 4.33.1 checked `MO513069.lean` with the project's pinned Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`. The complete construction reports only `propext`, `Classical.choice`, and `Quot.sound`. The least-period theorem reports only `propext`.
-
-From this directory, with [Elan](https://github.com/leanprover/elan) installed, fetch the pinned dependencies and check the proof.
+Install Git and [Elan](https://github.com/leanprover/elan). From the repository root, run:
 
 ```sh
 lake update
 lake exe cache get
 lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true MO513069.lean
 ```
+
+The repository pins Lean **4.33.1** and Mathlib revision `0df444a360eaa60ab8c11dca51a86af692955474`. The main proof depends only on `propext`, `Classical.choice`, and `Quot.sound`. The least-period theorem depends only on `propext`.
+
+To build the manuscript from source with a TeX Live installation, run `pdflatex Manuscript.tex` twice.
+
+## Proof map
+
+| Step | Formalization |
+| --- | --- |
+| Distinct cyclic offsets and adjacent sums | [Offset lemmas](MO513069.lean#L22) |
+| Coprimality and a common dilation via CRT | [Arithmetic lemmas](MO513069.lean#L57) |
+| Infinite family of primitive bases | [Main theorem](MO513069.lean#L129) |
+| Least period and the cases of periods one and two | [Period theorems](MO513069.lean#L238) |
+
+The manuscript proves distinctness up to cyclic rotation by showing that the minimum of the primitive basis strictly increases with the construction parameter.
+
+## AI assistance
+
+OpenAI Codex developed the theoretical argument and Lean formalization and assisted in drafting the manuscript. The Lean 4 kernel checked the formal proof.

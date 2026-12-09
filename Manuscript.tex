@@ -1,0 +1,118 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[letterpaper,margin=1.12in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\hypersetup{
+  pdftitle={Primitive cycles of prescribed length for a modular recurrence},
+  pdfauthor={Iliya Ravesh},
+  pdfsubject={An elementary proof using the Chinese remainder theorem, with Lean verification},
+  pdfkeywords={modular recurrence, primitive cycles, Chinese remainder theorem, Lean}
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cycleop}{\mathbin{\heartsuit}}
+\setlength{\emergencystretch}{2em}
+
+\title[Primitive cycles for a modular recurrence]{Primitive cycles of prescribed length for a modular recurrence}
+\author{Iliya Ravesh}
+\date{December 9, 2026}
+\keywords{Modular recurrence, primitive cycles, Chinese remainder theorem, Lean}
+
+\begin{document}
+\begin{abstract}
+Consider the recurrence $u_{n+2}=(u_nu_{n+1})\bmod(u_n+u_{n+1})$, with $0\bmod0$ set to zero. A primitive cycle basis is obtained by dividing the entries of a positive cycle by their greatest common divisor. For each $N\ge 3$, we construct infinitely many primitive bases of least period $N$, even up to cyclic rotation. The construction produces pairwise coprime half-sums of adjacent entries, which allows the Chinese remainder theorem to select a common positive dilation. The sole positive primitive basis at period one is $(1)$, and period two is impossible. This gives the complete period-by-period answer to the first conjecture in MathOverflow question 513069. An AI system developed the proof, and the Lean 4 kernel checked the formalization.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+For nonnegative integers $a,b$ with $a+b>0$, define
+\[
+ a\cycleop b = ab\bmod(a+b),
+\]
+where the remainder lies in $\{0,\ldots,a+b-1\}$. Set $0\cycleop0=0$. Two initial values determine an orbit by $u_{n+2}=u_n\cycleop u_{n+1}$ for $n\ge0$. Lune Mauve asked whether the recurrence admits infinitely many primitive cycle bases of each positive length other than two, and whether every orbit eventually becomes periodic \cite{mauve}.
+
+A \emph{positive cycle of least period $N$} is a tuple $(b_0,\ldots,b_{N-1})$ of positive integers satisfying $b_i\cycleop b_{i+1}=b_{i+2}$ with indices read modulo $N$, whose periodic extension has no smaller positive period. Its \emph{primitive basis} is $(b_0/g,\ldots,b_{N-1}/g)$, where $g=\gcd(b_0,\ldots,b_{N-1})$. We count bases up to cyclic rotation. A primitive basis need not itself be a cycle, since the operation does not commute with arbitrary scaling.
+
+\begin{theorem}\label{thm:main}
+For each integer $N\ge3$, there are infinitely many primitive bases of positive cycles of least period $N$, up to cyclic rotation. For $N=1$, there is exactly one such basis, namely $(1)$. There is no cycle of least period $2$.
+\end{theorem}
+
+\section{A criterion for a cyclic tuple to admit a dilation}
+
+All subscripts in this section are read modulo the tuple length. For a positive tuple $(a_i)$ and a positive integer $s$, the elementary identity
+\begin{equation}\label{eq:scaling}
+ (sa_i)\cycleop(sa_{i+1})
+ =s\bigl((s a_i a_{i+1})\bmod(a_i+a_{i+1})\bigr)
+\end{equation}
+follows by multiplying a quotient-and-remainder decomposition by $s$. Thus, when $a_{i+2}<a_i+a_{i+1}$, the cyclic equation for the dilated tuple is equivalent to
+\begin{equation}\label{eq:congruence}
+ s a_i a_{i+1}\equiv a_{i+2}\pmod{a_i+a_{i+1}}.
+\end{equation}
+
+\begin{lemma}[Choosing a common dilation]\label{lem:crt}
+Let $(a_i)$ be a cyclic tuple of positive odd integers. Suppose that $a_i$ and $a_{i+1}$ are coprime for every $i$, that the half-sums $m_i=(a_i+a_{i+1})/2$ are odd and pairwise coprime, and that $a_{i+2}<a_i+a_{i+1}$ for every $i$. Then some positive odd integer $s$ makes $(sa_i)$ satisfy the cyclic equations.
+\end{lemma}
+
+\begin{proof}
+Since $m_i$ divides $a_i+a_{i+1}$, any common divisor of $m_i$ and either of $a_i,a_{i+1}$ divides both adjacent entries and must be one. Hence $a_i a_{i+1}$ is invertible modulo $m_i$. For each $i$, choose a residue $r_i$ solving $r_i a_i a_{i+1}\equiv a_{i+2}\pmod{m_i}$. The Chinese remainder theorem applied to the $m_i$ and the modulus $2$ gives a simultaneous solution $s\equiv r_i\pmod{m_i}$ and $s\equiv1\pmod2$. We may take a positive representative. The two sides of \eqref{eq:congruence} are odd, so their difference is divisible by both $2$ and $m_i$, and hence by $a_i+a_{i+1}=2m_i$. The bound on $a_{i+2}$ identifies the least nonnegative remainder, and \eqref{eq:scaling} proves the cyclic equations.
+\end{proof}
+
+\begin{lemma}[Coprimality from offset differences]\label{lem:offset}
+Let $D$ be a positive integer and $t_0,\ldots,t_{k-1}$ distinct nonnegative integers for which every positive absolute difference $|t_i-t_j|$ divides $D$. Then the numbers $1+D t_i$ are pairwise coprime.
+\end{lemma}
+
+\begin{proof}
+A common divisor $d$ of $1+D t_i$ and $1+D t_j$ is coprime to $D$. It divides $D|t_i-t_j|$, so it divides $|t_i-t_j|$. This difference divides $D$, forcing $d=1$.
+\end{proof}
+
+\section{Construction and proof of the main theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $N\ge3$. Define cyclic offsets by
+\[
+ c_i=i\quad(0\le i\le N-2),\qquad c_{N-1}=2N.
+\]
+They are distinct and lie in $[0,2N]$. Their adjacent sums $c_i+c_{i+1}$ consist of $2i+1$ for $0\le i\le N-3$, together with $3N-2$ and $2N$. The first group is strictly increasing and bounded by $2N-5$, and the final two values are distinct because $N\ge3$. Thus the adjacent sums are distinct and lie in $[0,4N]$.
+
+Set $M=2(4N)!$. For each integer $T>2N$ put
+\begin{equation}\label{eq:construction}
+ a_i(T)=1+2M(T+c_i),\qquad
+ m_i(T)=1+M(2T+c_i+c_{i+1})=\frac{a_i(T)+a_{i+1}(T)}2.
+\end{equation}
+All these integers are odd. Any positive difference between offsets, or between adjacent sums, is at most $4N$ and divides $M$. Applying Lemma~\ref{lem:offset} first with $D=2M$ and then with $D=M$ shows that the $a_i(T)$ are pairwise coprime and the $m_i(T)$ are pairwise coprime. Also
+\[
+ \max_i a_i(T)=1+2M(T+2N)<2(1+2MT)=2\min_i a_i(T).
+\]
+It follows that $a_{i+2}(T)<a_i(T)+a_{i+1}(T)$ for every $i$.
+
+Lemma~\ref{lem:crt} now yields a positive integer $s$ for which $(sa_i(T))$ is a cycle. Its $N$ entries are distinct, so a return to its initial value cannot occur before the $N$th step. Thus its least period is exactly $N$. Pairwise coprimality gives $\gcd(a_0(T),\ldots,a_{N-1}(T))=1$, so the dilated cycle has greatest common divisor $s$ and primitive basis $(a_i(T))$. The smallest entry of this basis is $1+2MT$, which strictly increases with $T$. Since the smallest entry is invariant under rotation, these are infinitely many distinct bases even after identifying rotations.
+
+For period one, a positive fixed value $b$ satisfies $b^2\bmod(2b)=b$ precisely when $b$ is odd, since $b^2\bmod(2b)=b(b\bmod2)$. Every positive fixed value therefore has primitive basis $(1)$, and $1$ is itself fixed. For period two, the cyclic equations would give $b_0\cycleop b_1=b_0$ and $b_1\cycleop b_0=b_1$. Commutativity gives $b_0=b_1$, so the period is one.
+\end{proof}
+
+\section{Example and scope}
+
+The tuple $(128,192,256,320)$ is a positive cycle of least period four. The remainders of the products of its cyclic adjacent pairs, taken modulo the corresponding adjacent sums, are respectively $256,320,128,192$. Its greatest common divisor is $64$, giving the primitive basis $(2,3,4,5)$. For this basis $2\cycleop3=1$, so the normalized tuple itself does not satisfy the cyclic equations.
+
+Theorem~\ref{thm:main} resolves the cycle-basis question in \cite{mauve}. Including length one in the infinitude assertion makes that assertion false. Whether arbitrary initial values eventually yield a periodic orbit remains open.
+
+\section{Formal verification and AI disclosure}
+
+The construction, least-period claim, and assertions for lengths one and two were checked using Lean 4.33.1 with the pinned Mathlib revision documented alongside the source \cite{formalization}. The main formal result is \texttt{MO513069.infinitely\_many\_primitive\_bases}. Its axiom audit reports \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The least-period theorem uses only \texttt{propext}. The increasing-minimum argument above verifies distinctness up to cyclic rotation directly.
+
+\medskip
+\noindent\textbf{Use of AI.} OpenAI Codex developed the theoretical proof, produced its Lean formalization, and assisted in drafting this manuscript. The formal verification was performed by the Lean 4 kernel.
+
+\begin{thebibliography}{9}
+\bibitem{mauve}
+Lune Mauve, \emph{A dynamic with the modulo operation: Long-time behavior}, MathOverflow, Question 513069, July 9, 2026. \url{https://mathoverflow.net/questions/513069}.
+
+\bibitem{formalization}
+I. Ravesh, \emph{MO513069.lean}, Lean formalization and verification instructions, GitHub, 2026. \href{https://github.com/iliyaaa7/iliyaaa7/tree/c8fed1cb97abc5b525b36017e8ef769354a5cbed}{Source and reproducibility instructions}.
+\end{thebibliography}
+
+\end{document}

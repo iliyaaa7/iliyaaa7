@@ -1,0 +1,8 @@
+Lean 4.33.1 with Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Command: lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true MO513069.lean
+
+'MO513069.infinitely_many_primitive_bases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO513069.IsPrimitiveCycleBasis.exists_exact_period' depends on axioms: [propext]
+'MO513069.only_primitive_fixed_point' depends on axioms: [propext, Quot.sound]
+'MO513069.primitive_fixed_point' depends on axioms: [propext]
+'MO513069.no_two_cycle' depends on axioms: [propext]
