@@ -1,5 +1,7 @@
 # Infinitely many primitive bases for each period at least three
 
+[Read the paper (PDF)](paper/MO513069.pdf)
+
 This resolves Conjecture 1 in [MathOverflow 513069](https://mathoverflow.net/questions/513069), with the necessary exception at length 1. At length 1 every positive fixed point has the same primitive basis `(1)`. Length 2 is impossible by commutativity. For every length `N ≥ 3` there are infinitely many primitive bases with least period exactly `N`. The second conjecture, eventual periodicity for arbitrary seeds, remains open. [Left to Solve entry](https://lefttosolve.com/p/mo-513069)
 
 Fix $N\ge3$. With indices cyclic modulo $N$, let $c_i=i$ for $0\le i<N-1$ and let $c_{N-1}=2N$. Put $M=2(4N)!$. For each integer $T>2N$, define
